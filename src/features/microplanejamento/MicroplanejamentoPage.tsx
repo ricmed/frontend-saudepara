@@ -124,7 +124,7 @@ export default function MicroplanejamentoPage() {
           <FiltroUbsCiclo
             aplicaLocalidade={secao === 'governanca' || secao === 'plano' || secao === 'execucao' || secao === 'diagnostico'}
             somenteUbs={secao === 'preparacao' || secao === 'checklist-ubs'}
-            semLocalidade={secao === 'insumos'}
+            semLocalidade={secao === 'insumos' || secao === 'metas'}
           />
         )}
 
