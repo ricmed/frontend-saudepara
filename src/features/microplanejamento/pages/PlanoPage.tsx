@@ -59,6 +59,11 @@ type Comunicacao = {
 
 type ModalComunicacao = { modo: 'criar' } | { modo: 'ver' | 'editar'; comunicacao: Comunicacao };
 
+function custoTotalComunicacoes(itens: Comunicacao[]) {
+  const soma = itens.reduce((total, item) => total + (item.custo ?? 0), 0);
+  return Math.round(soma * 100) / 100;
+}
+
 function isoDate(valor?: string | null) {
   return valor ? String(valor).slice(0, 10) : '';
 }
@@ -404,7 +409,7 @@ export function PlanoPage({ modo }: { modo: 'plano' | 'comunicacao' }) {
             titulo="Comunicação"
             acoes={<Botao onClick={() => { setErro(''); setModalCom({ modo: 'criar' }); }}>Nova atividade</Botao>}
           >
-            <p className="text-sm">Custo total: {String(comunicacoes.data?.custo_total ?? 0)}</p>
+            <p className="text-sm">Custo total: {String(custoTotalComunicacoes(listaCom))}</p>
             {comunicacoes.isLoading ? (
               <p className="text-sm text-gray-500">Carregando atividades…</p>
             ) : listaCom.length === 0 ? (
