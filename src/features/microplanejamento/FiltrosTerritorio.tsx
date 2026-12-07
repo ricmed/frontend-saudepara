@@ -22,12 +22,21 @@ function rotuloUbs(item: EstabelecimentoOption) {
   return item.cnes ? `${item.nome} · ${item.cnes}` : item.nome;
 }
 
-export function FiltroUbsCiclo({ aplicaLocalidade, somenteUbs = false }: { aplicaLocalidade: boolean; somenteUbs?: boolean }) {
+export function FiltroUbsCiclo({
+  aplicaLocalidade,
+  somenteUbs = false,
+  semLocalidade = false,
+}: {
+  aplicaLocalidade: boolean;
+  somenteUbs?: boolean;
+  semLocalidade?: boolean;
+}) {
   const filtro = useMpFiltro();
   const { ubs, isLoading } = useUbsDoCiclo(filtro.cicloId);
+  const mostraLocalidade = !somenteUbs && !semLocalidade;
   const localidades = useQuery({
     queryKey: ['mp-localidades', filtro.estabelecimentoId],
-    enabled: !somenteUbs && Boolean(filtro.estabelecimentoId),
+    enabled: mostraLocalidade && Boolean(filtro.estabelecimentoId),
     queryFn: () => microplanejamentoApi.localidades({ estabelecimentoId: filtro.estabelecimentoId, limit: 100 }),
   });
   const aporte = useQuery({
@@ -37,23 +46,28 @@ export function FiltroUbsCiclo({ aplicaLocalidade, somenteUbs = false }: { aplic
   });
 
   useEffect(() => {
-    if (somenteUbs || !filtro.localidadeId || !localidades.isSuccess) return;
+    if (!mostraLocalidade || !filtro.localidadeId || !localidades.isSuccess) return;
     const existe = (localidades.data?.data ?? []).some((item) => item.id === filtro.localidadeId);
     if (!existe) filtro.setFiltro('localidadeId', '');
-  }, [somenteUbs, filtro.localidadeId, filtro.setFiltro, localidades.data, localidades.isSuccess]);
+  }, [mostraLocalidade, filtro.localidadeId, filtro.setFiltro, localidades.data, localidades.isSuccess]);
 
   const linhasAporte = (aporte.data?.data ?? []).filter((linha) =>
-    !filtro.localidadeId || linha.localidade_id === filtro.localidadeId,
+    semLocalidade || !filtro.localidadeId || linha.localidade_id === filtro.localidadeId,
   );
   const populacao = somarPopulacaoUbs(linhasAporte.map((linha) => ({
     populacao_alvo: linha.populacao_alvo,
     zona: linha.localidade.zona,
   })));
   const itens = localidades.data?.data ?? [];
+  const colunas = somenteUbs
+    ? 'lg:grid-cols-[minmax(16rem,24rem)]'
+    : semLocalidade
+      ? 'lg:grid-cols-[minmax(16rem,24rem)_1fr]'
+      : 'lg:grid-cols-[minmax(16rem,24rem)_minmax(16rem,24rem)_1fr]';
 
   return (
     <section className="bg-white border border-gray-200 rounded-lg p-3 space-y-3">
-      <div className={`grid gap-3 lg:items-end ${somenteUbs ? 'lg:grid-cols-[minmax(16rem,24rem)]' : 'lg:grid-cols-[minmax(16rem,24rem)_minmax(16rem,24rem)_1fr]'}`}>
+      <div className={`grid gap-3 lg:items-end ${colunas}`}>
         <label className="text-sm text-gray-700">
           UBS do ciclo
           {isLoading ? (
@@ -75,7 +89,7 @@ export function FiltroUbsCiclo({ aplicaLocalidade, somenteUbs = false }: { aplic
             </select>
           )}
         </label>
-        {!somenteUbs && (
+        {mostraLocalidade && (
           <label className="text-sm text-gray-700">
             Localidade
             <select
@@ -93,7 +107,7 @@ export function FiltroUbsCiclo({ aplicaLocalidade, somenteUbs = false }: { aplic
         )}
         {!somenteUbs && (
           <CardPopulacao
-            titulo={filtro.localidadeId ? 'População da localidade' : 'População da UBS'}
+            titulo={!semLocalidade && filtro.localidadeId ? 'População da localidade' : 'População da UBS'}
             semUbs={!filtro.estabelecimentoId}
             carregando={Boolean(filtro.estabelecimentoId) && aporte.isLoading}
             erro={aporte.isError}
@@ -104,7 +118,7 @@ export function FiltroUbsCiclo({ aplicaLocalidade, somenteUbs = false }: { aplic
           />
         )}
       </div>
-      {!somenteUbs && filtro.localidadeId && !aplicaLocalidade && (
+      {mostraLocalidade && filtro.localidadeId && !aplicaLocalidade && (
         <p className="text-xs text-gray-500">
           O recorte por localidade vale para lideranças, plano de ação, execução e MEV. Esta seção continua da UBS inteira.
         </p>

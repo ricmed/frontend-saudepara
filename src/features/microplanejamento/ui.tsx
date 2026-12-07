@@ -62,13 +62,15 @@ export function Cartao({ titulo, children, acoes }: { titulo: string; children: 
   );
 }
 
-export function Tabela({ colunas, children }: { colunas: string[]; children: ReactNode }) {
+export function Tabela({ colunas, children, larguras }: { colunas: string[]; children: ReactNode; larguras?: string[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full text-sm">
         <thead>
           <tr className="text-left text-gray-500 border-b">
-            {colunas.map((coluna) => <th key={coluna} className="py-2 pr-3 font-medium">{coluna}</th>)}
+            {colunas.map((coluna, indice) => (
+              <th key={coluna} className={`py-2 pr-3 font-medium ${larguras?.[indice] ?? ''}`}>{coluna}</th>
+            ))}
           </tr>
         </thead>
         <tbody>{children}</tbody>
@@ -96,8 +98,8 @@ export function Linha({
   );
 }
 
-export function Celula({ children }: { children: ReactNode }) {
-  return <td className="py-2 pr-3">{children}</td>;
+export function Celula({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <td className={`py-2 pr-3 ${className}`}>{children}</td>;
 }
 
 export function Formulario({ onSubmit, children }: { onSubmit: (event: FormEvent) => void; children: ReactNode }) {

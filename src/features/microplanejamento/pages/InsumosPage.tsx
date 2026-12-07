@@ -52,19 +52,22 @@ export function InsumosPage() {
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       <Cartao titulo="Necessidade de vacinas e insumos">
         <form className="space-y-2" onSubmit={onNec}>
-          <Tabela colunas={['Item', 'Meta de doses', 'Perda', 'Modo da perda', 'Saldo', 'Necessárias', 'A solicitar', 'Frascos']}>
+          <Tabela
+            colunas={['Item', 'Meta de doses', 'Perda', 'Modo da perda', 'Saldo', 'Necessárias', 'A solicitar', 'Frascos']}
+            larguras={['w-[152px] max-w-[152px]']}
+          >
             {[...(vacinas.data?.itens ?? []), ...(insumos.data?.itens ?? [])].map((item) => {
               const linha = necessidades.data?.data.find((row) => row.item_id === item.id);
               return (
                 <Linha key={item.id}>
-                  <Celula>{item.texto}</Celula>
+                  <Celula className="w-[152px] max-w-[152px]">{item.texto}</Celula>
                   <Celula>
                     <input
                       name={`meta-${item.id}`}
                       type="number"
                       min={0}
                       defaultValue={linha?.meta_doses ?? 0}
-                      className={`${inputClass} w-24`}
+                      className={`${inputClass} !w-[70px]`}
                       aria-label={`Meta de doses de ${item.texto}`}
                     />
                   </Celula>
@@ -75,7 +78,7 @@ export function InsumosPage() {
                       min={0}
                       step="0.01"
                       defaultValue={linha?.perda_informada ?? 0}
-                      className={`${inputClass} w-24`}
+                      className={`${inputClass} !w-[70px]`}
                       aria-label={`Perda de ${item.texto}`}
                     />
                   </Celula>
@@ -96,7 +99,7 @@ export function InsumosPage() {
                       type="number"
                       min={0}
                       defaultValue={linha?.saldo_disponivel ?? 0}
-                      className={`${inputClass} w-24`}
+                      className={`${inputClass} !w-[70px]`}
                       aria-label={`Saldo de ${item.texto}`}
                     />
                   </Celula>
