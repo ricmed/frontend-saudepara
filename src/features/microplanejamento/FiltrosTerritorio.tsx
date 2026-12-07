@@ -388,9 +388,6 @@ export function CampoUbs({
                 className="block w-full px-3 py-2 text-left hover:bg-blue-50"
                 onMouseDown={(event) => {
                   event.preventDefault();
-                  onEscolher(item.idestabelecimento);
-                  setRascunho(null);
-                  setAberto(false);
                 }}
                 onClick={() => {
                   onEscolher(item.idestabelecimento);

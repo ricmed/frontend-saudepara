@@ -442,7 +442,9 @@ export function LocalidadesPage() {
               <p className="text-sm text-gray-500">
                 O % aporte é calculado: participação da população da localidade no total da UBS neste ciclo.
               </p>
-              {(localidades.data?.data.length ?? 0) === 0 ? (
+              {localidades.isLoading || doCiclo.isLoading ? (
+                <p className="text-sm text-gray-500">Carregando aporte…</p>
+              ) : (localidades.data?.data.length ?? 0) === 0 ? (
                 <Aviso tipo="info">Nenhuma localidade nesta UBS. Cadastre uma na aba Localidade da UBS.</Aviso>
               ) : (
                 <Tabela colunas={['Localidade', 'População', 'Fonte', 'Prioridade', '% aporte', '']}>
@@ -450,7 +452,7 @@ export function LocalidadesPage() {
                     const aporte = (doCiclo.data?.data ?? []).find((linha) => linha.localidade_id === item.id);
                     return (
                       <LinhaAporte
-                        key={`${item.id}-${aporte?.populacao_alvo ?? ''}-${aporte?.prioridade ?? ''}-${aporte?.fonte ?? ''}`}
+                        key={item.id}
                         id={item.id}
                         nome={item.nome}
                         populacao={aporte?.populacao_alvo}
